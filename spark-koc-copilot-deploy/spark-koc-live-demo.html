@@ -1,0 +1,619 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>星火 KOC 操盘手</title>
+    <style>
+      :root {
+        --bg: #07111f;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-strong: rgba(255, 255, 255, 0.09);
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #eef6ff;
+        --muted: #93a7bd;
+        --cyan: #67e8f9;
+        --green: #86efac;
+        --red: #fca5a5;
+        --red-bg: rgba(248, 113, 113, 0.12);
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top, rgba(103, 232, 249, 0.22), transparent 22%),
+          radial-gradient(circle at bottom right, rgba(134, 239, 172, 0.14), transparent 18%),
+          linear-gradient(160deg, #020617, #081120 42%, #111827);
+      }
+
+      .app {
+        max-width: 980px;
+        margin: 0 auto;
+        min-height: 100vh;
+        padding: 32px 16px 56px;
+      }
+
+      .shell {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow);
+        border-radius: 32px;
+        padding: 24px;
+      }
+
+      .hero {
+        text-align: center;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(103, 232, 249, 0.26);
+        background: rgba(103, 232, 249, 0.08);
+        color: #d6fbff;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 18px 0 10px;
+        font-size: 44px;
+        line-height: 1.08;
+      }
+
+      .sub {
+        max-width: 620px;
+        margin: 0 auto;
+        color: var(--muted);
+        line-height: 1.8;
+        font-size: 15px;
+      }
+
+      .state {
+        max-width: 720px;
+        margin: 36px auto 0;
+      }
+
+      .field { margin-bottom: 16px; }
+      .field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #d8e4f0;
+      }
+
+      .field input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: rgba(2, 6, 23, 0.56);
+        color: #fff;
+        padding: 15px 16px;
+        font: inherit;
+        outline: none;
+      }
+
+      .field input::placeholder {
+        color: #6f8298;
+      }
+
+      .field input:focus {
+        border-color: rgba(103, 232, 249, 0.6);
+        box-shadow: 0 0 0 4px rgba(103, 232, 249, 0.12);
+      }
+
+      .primary-btn {
+        width: 100%;
+        border: 0;
+        border-radius: 20px;
+        padding: 16px 18px;
+        background: linear-gradient(90deg, #67e8f9, #93c5fd, #86efac);
+        color: #081120;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.18s ease;
+      }
+
+      .primary-btn:hover { transform: translateY(-1px); }
+      .primary-btn:disabled { opacity: 0.72; cursor: wait; transform: none; }
+
+      .loading {
+        min-height: 440px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .orb {
+        width: 104px;
+        height: 104px;
+        border-radius: 999px;
+        border: 1px solid rgba(103, 232, 249, 0.22);
+        background: rgba(103, 232, 249, 0.09);
+        box-shadow: 0 0 42px rgba(103, 232, 249, 0.14);
+        display: grid;
+        place-items: center;
+      }
+
+      .spinner {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: 4px solid rgba(255, 255, 255, 0.15);
+        border-top-color: var(--cyan);
+        animation: spin 1s linear infinite;
+      }
+
+      .loading h2 {
+        margin: 28px 0 10px;
+        font-size: 30px;
+      }
+
+      .loading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .bar {
+        width: 240px;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        margin-top: 26px;
+        overflow: hidden;
+      }
+
+      .bar span {
+        display: block;
+        width: 48%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--cyan), var(--green));
+        animation: pulse 1.4s ease-in-out infinite alternate;
+      }
+
+      .error-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        border: 1px solid rgba(248, 113, 113, 0.28);
+        background: var(--red-bg);
+        border-radius: 24px;
+        padding: 18px;
+        color: #fee2e2;
+      }
+
+      .error-icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 13px;
+        flex: 0 0 auto;
+      }
+
+      .retry-btn, .copy-btn {
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border-radius: 16px;
+        padding: 10px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .results {
+        display: grid;
+        gap: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        background: var(--panel-strong);
+        border-radius: 28px;
+        padding: 20px;
+      }
+
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: rgba(103, 232, 249, 0.1);
+        color: #d8fbff;
+        font-size: 20px;
+      }
+
+      .card-title h3 {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .card-title p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .card-body {
+        border: 1px solid var(--border);
+        background: rgba(2, 6, 23, 0.42);
+        border-radius: 24px;
+        padding: 18px;
+        line-height: 1.9;
+        color: #e4eef8;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .tag {
+        border: 1px solid rgba(103, 232, 249, 0.22);
+        background: rgba(103, 232, 249, 0.1);
+        color: #defcff;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .copy-wrap {
+        white-space: pre-wrap;
+      }
+
+      .strategy-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .strategy-block {
+        border: 1px solid rgba(134, 239, 172, 0.18);
+        background: rgba(134, 239, 172, 0.1);
+        border-radius: 20px;
+        padding: 14px 16px;
+      }
+
+      .strategy-label {
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #d7ffe6;
+      }
+
+      .strategy-value {
+        margin-top: 8px;
+        color: #fff;
+        line-height: 1.8;
+      }
+
+      .hidden { display: none !important; }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes pulse {
+        from { transform: translateX(0); }
+        to { transform: translateX(110%); }
+      }
+
+      @media (max-width: 768px) {
+        .app { padding: 20px 12px 40px; }
+        .shell { padding: 18px; }
+        h1 { font-size: 34px; }
+        .strategy-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="shell">
+        <div class="hero">
+          <div class="badge">Spark KOC Copilot</div>
+          <h1>星火 KOC 操盘手</h1>
+          <p class="sub">输入账号现状，自动生成定位、热点选题、朋友圈文案与私域运营策略。</p>
+        </div>
+
+        <div id="form-state" class="state">
+          <form id="copilot-form">
+            <div class="field">
+              <label for="niche">所在领域</label>
+              <input id="niche" name="niche" placeholder="例如：职场成长 / 宝妈好物 / 本地探店" />
+            </div>
+            <div class="field">
+              <label for="followers">当前粉丝</label>
+              <input id="followers" name="followers" placeholder="例如：328" />
+            </div>
+            <div class="field">
+              <label for="painPoint">目前痛点</label>
+              <input id="painPoint" name="painPoint" placeholder="例如：不会定人设，发了也没人互动" />
+            </div>
+            <button id="submit-btn" class="primary-btn" type="submit">✨ 开启全网引擎生成策略</button>
+          </form>
+        </div>
+
+        <div id="loading-state" class="state loading hidden">
+          <div class="orb"><div class="spinner"></div></div>
+          <h2>Agent 正在编排策略</h2>
+          <p id="loading-text">📡 正在连接全网实时引擎...</p>
+          <div class="bar"><span></span></div>
+        </div>
+
+        <div id="error-state" class="state hidden">
+          <div class="error-box">
+            <div class="error-icon">!</div>
+            <div>
+              <div style="font-weight:600;">生成失败</div>
+              <div id="error-text" style="margin-top:8px; line-height:1.8;"></div>
+              <button id="retry-btn" class="retry-btn" type="button" style="margin-top:14px;">重试</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="result-state" class="state results hidden">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">◎</div>
+                <div>
+                  <h3>账号定位</h3>
+                  <p>AI 输出的可执行结果</p>
+                </div>
+              </div>
+            </div>
+            <div id="positioning" class="card-body"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">↗</div>
+                <div>
+                  <h3>实时热点与选题</h3>
+                  <p>热点 + 选题矩阵</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="topics" class="tags"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">✎</div>
+                <div>
+                  <h3>朋友圈文案库</h3>
+                  <p>保留换行与 Emoji</p>
+                </div>
+              </div>
+              <button id="copy-btn" class="copy-btn" type="button">Copy</button>
+            </div>
+            <div id="content-body" class="card-body copy-wrap"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">⌁</div>
+                <div>
+                  <h3>私域运营策略</h3>
+                  <p>发布时间与互动钩子</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="strategy-grid">
+                <div class="strategy-block">
+                  <div class="strategy-label">发布时间</div>
+                  <div id="publish-time" class="strategy-value"></div>
+                </div>
+                <div class="strategy-block">
+                  <div class="strategy-label">互动钩子</div>
+                  <div id="interaction-hook" class="strategy-value"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const loadingMessages = [
+        '📡 正在连接全网实时引擎...',
+        '🔍 正在深度抓取今日热点...',
+        '🧠 正在融合爆款算法生成文案...'
+      ];
+
+      const form = document.getElementById('copilot-form');
+      const submitBtn = document.getElementById('submit-btn');
+      const formState = document.getElementById('form-state');
+      const loadingState = document.getElementById('loading-state');
+      const errorState = document.getElementById('error-state');
+      const resultState = document.getElementById('result-state');
+      const loadingText = document.getElementById('loading-text');
+      const errorText = document.getElementById('error-text');
+      const retryBtn = document.getElementById('retry-btn');
+      const copyBtn = document.getElementById('copy-btn');
+      const positioningEl = document.getElementById('positioning');
+      const topicsEl = document.getElementById('topics');
+      const contentBodyEl = document.getElementById('content-body');
+      const publishTimeEl = document.getElementById('publish-time');
+      const interactionHookEl = document.getElementById('interaction-hook');
+
+      let loadingTimer = null;
+      let latestBody = '';
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await requestStrategy();
+      });
+
+      retryBtn.addEventListener('click', () => {
+        showForm();
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        if (!latestBody) {
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(latestBody);
+          copyBtn.textContent = 'Copied';
+          window.setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1500);
+        } catch (_error) {
+          copyBtn.textContent = 'Failed';
+          window.setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1500);
+        }
+      });
+
+      async function requestStrategy() {
+        showLoading();
+
+        const payload = {
+          niche: form.niche.value.trim(),
+          followers: form.followers.value.trim(),
+          painPoint: form.painPoint.value.trim()
+        };
+
+        try {
+          const response = await fetch('/api/copilot', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || '生成失败，请稍后重试。');
+          }
+
+          renderResult(result.data);
+          showResult();
+        } catch (error) {
+          showError(error.message || '网络异常，请检查后端服务是否启动。');
+        }
+      }
+
+      function renderResult(data) {
+        positioningEl.textContent = data.positioning || '';
+        topicsEl.innerHTML = '';
+        (data.topics || []).forEach((topic) => {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = topic;
+          topicsEl.appendChild(tag);
+        });
+
+        latestBody = String(data.content_draft?.body || '');
+        contentBodyEl.innerHTML = '';
+        latestBody.split('\n').forEach((paragraph, index) => {
+          const p = document.createElement('p');
+          p.textContent = paragraph || ' ';
+          p.style.margin = index === 0 ? '0' : '0.8em 0 0';
+          contentBodyEl.appendChild(p);
+        });
+
+        publishTimeEl.textContent = data.growth_strategy?.publish_time || '';
+        interactionHookEl.textContent = data.growth_strategy?.interaction_hook || '';
+      }
+
+      function showForm() {
+        stopLoadingText();
+        formState.classList.remove('hidden');
+        loadingState.classList.add('hidden');
+        errorState.classList.add('hidden');
+        resultState.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+
+      function showLoading() {
+        formState.classList.add('hidden');
+        loadingState.classList.remove('hidden');
+        errorState.classList.add('hidden');
+        resultState.classList.add('hidden');
+        submitBtn.disabled = true;
+        startLoadingText();
+      }
+
+      function showError(message) {
+        stopLoadingText();
+        errorText.textContent = message;
+        formState.classList.add('hidden');
+        loadingState.classList.add('hidden');
+        errorState.classList.remove('hidden');
+        resultState.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+
+      function showResult() {
+        stopLoadingText();
+        formState.classList.add('hidden');
+        loadingState.classList.add('hidden');
+        errorState.classList.add('hidden');
+        resultState.classList.remove('hidden');
+        submitBtn.disabled = false;
+      }
+
+      function startLoadingText() {
+        let index = 0;
+        loadingText.textContent = loadingMessages[0];
+        stopLoadingText();
+        loadingTimer = window.setInterval(() => {
+          index = (index + 1) % loadingMessages.length;
+          loadingText.textContent = loadingMessages[index];
+        }, 1500);
+      }
+
+      function stopLoadingText() {
+        if (loadingTimer) {
+          window.clearInterval(loadingTimer);
+          loadingTimer = null;
+        }
+      }
+    </script>
+  </body>
+</html>

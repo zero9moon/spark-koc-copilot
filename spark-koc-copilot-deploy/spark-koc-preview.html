@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>星火 KOC 操盘手 - HTML 预览</title>
+    <style>
+      :root {
+        --bg: #07111f;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-strong: rgba(255, 255, 255, 0.09);
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #eef6ff;
+        --muted: #93a7bd;
+        --cyan: #5ee7f7;
+        --green: #7bf1a8;
+        --gold: #ffd166;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(94, 231, 247, 0.2), transparent 26%),
+          radial-gradient(circle at bottom right, rgba(123, 241, 168, 0.16), transparent 22%),
+          linear-gradient(145deg, #020617, #08111f 46%, #111827);
+        min-height: 100vh;
+      }
+
+      .app {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .hero,
+      .panel {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        border-radius: 28px;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #c8fbff;
+        border: 1px solid rgba(94, 231, 247, 0.3);
+        background: rgba(94, 231, 247, 0.08);
+      }
+
+      h1 {
+        margin: 14px 0 10px;
+        font-size: 42px;
+        line-height: 1.08;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      .sub {
+        max-width: 720px;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .metric,
+      .topic,
+      .highlight,
+      .content-box {
+        border: 1px solid var(--border);
+        background: rgba(5, 10, 20, 0.45);
+      }
+
+      .metric {
+        border-radius: 20px;
+        padding: 16px;
+      }
+
+      .metric .label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #7c8ea4;
+      }
+
+      .metric .value {
+        margin-top: 10px;
+        line-height: 1.7;
+        font-size: 14px;
+      }
+
+      .main {
+        display: grid;
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .panel {
+        border-radius: 28px;
+        padding: 22px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .section-title .icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--cyan);
+        font-size: 20px;
+      }
+
+      .section-title h2 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .section-title .desc {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 4px;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #d6e3f0;
+      }
+
+      .field input,
+      .field textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(2, 6, 23, 0.6);
+        color: white;
+        padding: 14px 16px;
+        font: inherit;
+        outline: none;
+      }
+
+      .field textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .cta {
+        width: 100%;
+        border: 0;
+        border-radius: 20px;
+        padding: 16px 18px;
+        background: linear-gradient(90deg, #5ee7f7, #9ef9c9, #d7ff8a);
+        color: #081120;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .tips {
+        margin-top: 16px;
+        border-radius: 20px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        background: rgba(2, 6, 23, 0.45);
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14px;
+      }
+
+      .results {
+        display: grid;
+        gap: 24px;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow);
+        border-radius: 28px;
+        padding: 22px;
+      }
+
+      .inner {
+        margin-top: 16px;
+        border-radius: 24px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        background: rgba(2, 6, 23, 0.4);
+        line-height: 1.9;
+        color: #dce8f6;
+      }
+
+      .source {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 22px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(123, 241, 168, 0.14);
+        color: #cbffe0;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-size: 12px;
+      }
+
+      .topics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .topic {
+        border-radius: 24px;
+        padding: 16px;
+      }
+
+      .topic.active {
+        border-color: rgba(94, 231, 247, 0.55);
+        background: rgba(94, 231, 247, 0.1);
+      }
+
+      .topic-tag {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #bfd0e2;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .highlight {
+        border-radius: 20px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        background: rgba(123, 241, 168, 0.11);
+      }
+
+      .highlight .small {
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #b9f5cf;
+      }
+
+      .highlight .value {
+        margin-top: 8px;
+        color: white;
+        line-height: 1.8;
+      }
+
+      .content-box {
+        border-radius: 24px;
+        padding: 18px;
+        margin-top: 14px;
+      }
+
+      .content-title {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+
+      .content-body {
+        white-space: pre-wrap;
+        line-height: 2;
+        color: #e4eef8;
+      }
+
+      @media (max-width: 1100px) {
+        .hero,
+        .main,
+        .two-col,
+        .topics {
+          grid-template-columns: 1fr;
+        }
+
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          font-size: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <section class="hero">
+        <div>
+          <div class="badge">Spark KOC Copilot</div>
+          <h1>星火 KOC 操盘手</h1>
+          <p class="sub">
+            从“单点写文案”升级到“全链路账号成长”。这是一个可直接演示的静态 HTML 预览版，用来先看整体产品气质、交互布局和结果呈现方式。
+          </p>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">AI 策略流</div>
+            <div class="value">定位 / 选题 / 文案 / 养号</div>
+          </div>
+          <div class="metric">
+            <div class="label">适配对象</div>
+            <div class="value">普通创作者 / 新号起盘 / 低预算增长</div>
+          </div>
+          <div class="metric">
+            <div class="label">演示模式</div>
+            <div class="value">UI 预览 + 内置示例数据</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="main">
+        <aside class="panel">
+          <div class="section-title">
+            <div class="icon">✦</div>
+            <div>
+              <h2>账号问诊卡片</h2>
+              <div class="desc">输入 3 个关键信息，生成专属起号策略</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>当前粉丝数</label>
+            <input value="328" />
+          </div>
+
+          <div class="field">
+            <label>想做的垂直领域</label>
+            <input value="职场成长 / 副业效率" />
+          </div>
+
+          <div class="field">
+            <label>目前的最大卡点</label>
+            <textarea>不会定人设，内容发了也没人互动，流量不稳定。</textarea>
+          </div>
+
+          <button class="cta">✨ 生成专属起号策略</button>
+
+          <div class="tips">
+            粉丝数越真实，AI 给出的起号节奏越稳。<br />
+            垂直领域尽量写具体场景，卡点尽量写真实困境。
+          </div>
+        </aside>
+
+        <div class="results">
+          <div class="two-col">
+            <section class="card">
+              <div class="section-title">
+                <div class="icon">◎</div>
+                <div>
+                  <h2>账号定位</h2>
+                  <div class="desc">差异化人设与破局切入点</div>
+                </div>
+              </div>
+              <div class="inner">
+                你的切入方式不要再做泛泛的“职场成长分享”，而是改成“陪普通上班族低压力完成副业提效”的陪跑型人设。先用真实复盘、踩坑总结和低门槛执行步骤建立信任，优先拿下第一批高互动种子用户。
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="section-title">
+                <div class="icon">⌚</div>
+                <div>
+                  <h2>养号策略</h2>
+                  <div class="desc">发布时间与评论区互动引导</div>
+                </div>
+              </div>
+              <div class="inner">
+                <div class="highlight">
+                  <div class="small">黄金发布时间</div>
+                  <div class="value">建议优先测试工作日 19:30-22:00，其次测试周末 10:00-12:00</div>
+                </div>
+                <div class="highlight">
+                  <div class="small">评论区神回复引导</div>
+                  <div class="value">你现在做这个领域，最卡的是选题、表达，还是没有流量？我按评论区高频问题继续拆。</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="source">
+            <span class="pill">Demo Mock</span>
+            <span>这是单文件静态预览版，正式版会在这里显示 DeepSeek Live 或 Demo Mock 的实时来源。</span>
+          </div>
+
+          <section class="card">
+            <div class="section-title">
+              <div class="icon">↗</div>
+              <div>
+                <h2>选题矩阵</h2>
+                <div class="desc">并行展示 3 个热点方向，保留选择权</div>
+              </div>
+            </div>
+            <div class="inner">
+              <div class="topics">
+                <div class="topic active">
+                  <div class="topic-tag">方向 1</div>
+                  从“内容发了也没人互动”切入，做 7 天连续复盘型内容，让用户看到你在解决真实问题
+                </div>
+                <div class="topic">
+                  <div class="topic-tag">方向 2</div>
+                  围绕职场成长输出“新手最容易踩的 3 个坑”，抢平台高共鸣讨论流量
+                </div>
+                <div class="topic">
+                  <div class="topic-tag">方向 3</div>
+                  做“结果对比型”内容，用前后变化、清单模板和执行截图增强转化
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">
+              <div class="icon">✎</div>
+              <div>
+                <h2>爆款文案</h2>
+                <div class="desc">匹配首个选题的正文草稿，保留换行节奏</div>
+              </div>
+            </div>
+            <div class="inner">
+              <div class="highlight">
+                <div class="small">当前匹配选题</div>
+                <div class="value">从“内容发了也没人互动”切入，做 7 天连续复盘型内容</div>
+              </div>
+              <div class="content-box">
+                <div class="content-title">职场成长新号别再乱发了，这样起号更容易拿到第一波流量</div>
+                <div class="content-body">很多人做职场成长账号，最大的误区就是一上来就想爆。🔥
+
+其实你现在更应该做的，
+不是追求完美，
+而是先让平台识别你是谁，让用户知道你能帮谁。✨
+
+如果你也卡在“不会定人设、没人互动”，
+试试这套更稳的起号动作：
+
+1. 先固定一个极具体的人群场景
+2. 连续输出 7 条同一主题的复盘内容
+3. 每条结尾都留一个能引发评论的问题
+
+先把互动率拉起来，
+账号才会真的开始动。📈</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </body>
+  </html>

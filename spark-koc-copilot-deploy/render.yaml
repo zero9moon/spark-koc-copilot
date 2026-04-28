@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: spark-koc-copilot
+    runtime: node
+    plan: starter
+    buildCommand: npm run render-build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: spark-koc-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATA_DIR
+        value: /data
+      - key: BASE_URL
+        value: https://api.deepseek.com/v1
+      - key: MODEL
+        value: deepseek-chat
+      - key: ENABLE_DEMO_FALLBACK
+        value: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
